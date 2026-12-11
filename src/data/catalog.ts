@@ -121,7 +121,7 @@ export const brands = [
 ]
 
 export const testimonials = [
-  { quote: 'The team helped us find a surface that brought the whole home together. The experience was as considered as the collection.', name: 'Aarav Mehta', role: 'Homeowner, Arapakkam' },
+  { quote: 'The team helped us find a surface that brought the whole home together. The experience was as considered as the collection.', name: 'Aarav Mehta', role: 'Homeowner, Melvisharam' },
   { quote: 'A beautiful range, and thoughtful guidance at every step. We could see how each material would work in the space.', name: 'Nisha Patel', role: 'Interior designer' },
 ]
 
@@ -135,11 +135,11 @@ export const gallery = [
 ]
 
 export const showroom = {
-  name: 'KAILAS CERAMIX',
-  address: '1/696, Chennai Bangalore National Highway, 48, Arapakkam, Tamil Nadu 632009',
+  name: 'Diya Traders',
+  address: 'Arcot - Kannamangalam Rd, opp. to C Abdul Hakeem College, Melvisharam, Tamil Nadu 632509',
   phone: '+91 98765 43210',
-  email: 'hello@kailasceramix.example',
+  email: 'hello@diyatraders.example',
   hours: 'Mon – Sat, 10:00 am – 7:00 pm',
-  mapUrl: 'https://maps.google.com/maps?q=1%2F696%20Chennai%20Bangalore%20National%20Highway%2048%20Arapakkam%20Tamil%20Nadu%20632009&t=&z=12&ie=UTF8&iwloc=&output=embed',
+  mapUrl: 'https://maps.google.com/maps?q=Arcot%20Kannamangalam%20Road%20opposite%20C%20Abdul%20Hakeem%20College%20Melvisharam%20Tamil%20Nadu%20632509&t=&z=15&ie=UTF8&iwloc=&output=embed',
   whatsapp: '919876543210',
 }

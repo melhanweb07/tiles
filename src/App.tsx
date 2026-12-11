@@ -17,10 +17,74 @@ const productSearchText = (product: Product) => [
   product.finish, product.material, product.colour,
   ...product.categoryIds.map(id => categories.find(category => category.slug === id)?.name || id),
 ].join(' ').toLowerCase()
+const defaultShareImage = 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&h=630&q=88'
+
+const setPageMeta = (title: string, description: string, image?: string) => {
+  document.title = title
+  const setMeta = (selector: string, attribute: 'name' | 'property', value: string, content: string) => {
+    let element = document.head.querySelector<HTMLMetaElement>(`${selector}[${attribute}="${value}"]`)
+    if (!element) {
+      element = document.createElement('meta')
+      element.setAttribute(attribute, value)
+      document.head.appendChild(element)
+    }
+    element.setAttribute('content', content)
+  }
+  setMeta('meta', 'name', 'description', description)
+  setMeta('meta', 'property', 'og:title', title)
+  setMeta('meta', 'property', 'og:description', description)
+  setMeta('meta', 'name', 'twitter:title', title)
+  setMeta('meta', 'name', 'twitter:description', description)
+  const shareImage = image || defaultShareImage
+  setMeta('meta', 'property', 'og:image', shareImage)
+  setMeta('meta', 'name', 'twitter:image', shareImage)
+}
 
 export default function App() {
   const location = useLocation()
   const reducedMotion = useReducedMotion()
+  useEffect(() => {
+    const path = location.pathname
+    if (path === '/') {
+      setPageMeta(
+        'Diya Traders — Premium Tiles & Sanitarywares',
+        'Discover premium tiles, ceramics and sanitaryware for beautiful homes and commercial spaces.',
+        'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&h=630&q=88',
+      )
+    } else if (path === '/products') {
+      setPageMeta('Tile & Ceramic Catalogue | Diya Traders', 'Browse premium tile and ceramic surfaces by brand, size, finish and category.')
+    } else if (path.startsWith('/products/')) {
+      const product = products.find(item => item.slug === decodeURIComponent(path.split('/').pop() || ''))
+      setPageMeta(
+        product ? `${product.name} | Diya Traders` : 'Product Details | Diya Traders',
+        product ? `${product.name} by ${product.brand}. ${product.finish} finish, ${product.size}, in ${product.colour}.` : 'Explore premium tile specifications and request an enquiry.',
+        product?.images[0],
+      )
+    } else if (path.startsWith('/collections/')) {
+      const slug = path.split('/').pop() || ''
+      const category = categories.find(item => item.slug === slug)
+      setPageMeta(
+        category ? `${category.name} | Diya Traders` : 'Collections | Diya Traders',
+        category ? `Explore ${category.name.toLowerCase()} from Diya Traders. ${category.detail}` : 'Explore premium tile and surface collections.',
+        category?.image,
+      )
+    } else if (path === '/brands') {
+      setPageMeta('Tile Brands | Diya Traders', 'Explore tile brands available through Diya Traders.')
+    } else if (path.startsWith('/brands/')) {
+      const brandName = decodeURIComponent(path.split('/').pop() || '')
+      const brand = brands.find(item => item.name.toLowerCase() === brandName.toLowerCase())
+      setPageMeta(
+        brand ? `${brand.name} Tiles | Diya Traders` : 'Brand Collection | Diya Traders',
+        brand ? `Explore sample ${brand.name} tile designs and surface collections with Diya Traders.` : 'Explore premium tile brands and collections.',
+      )
+    } else if (path === '/about') {
+      setPageMeta('About Diya Traders', 'Discover our approach to premium tiles, sanitaryware and thoughtfully considered spaces.')
+    } else if (path === '/contact') {
+      setPageMeta('Visit Diya Traders', 'Get directions, showroom hours and contact information for Diya Traders in Melvisharam, Tamil Nadu.')
+    } else {
+      setPageMeta('Page Not Found | Diya Traders', 'Explore premium tiles and sanitaryware at Diya Traders.')
+    }
+  }, [location.pathname])
   useEffect(() => {
     if (location.hash) {
       requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' }))
@@ -87,7 +151,7 @@ function Header() {
   return (
     <>
       <header className={`site-header ${scrolled || location.pathname !== '/' ? 'is-solid' : ''}`}>
-        <Link to="/" className="brand-lockup" aria-label="KAILAS CERAMIX home"><span className="brand-mark">K</span><span>KAILAS<span className="brand-period"> CERAMIX</span></span></Link>
+        <Link to="/" className="brand-lockup" aria-label="Diya Traders home"><span className="brand-mark">D</span><span>DIYA<span className="brand-period"> TRADERS</span></span></Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           {navItems.map(([label, href]) => <NavLink key={label} to={href} end={href === '/'} className={({ isActive }) => isActive && href !== '/#collections' ? 'nav-active' : ''}>{label}</NavLink>)}
         </nav>
@@ -170,14 +234,14 @@ function Home() {
         <div className="collection-grid">{collections.map((collection, i) => <Link to={`/products?collection=${encodeURIComponent(collection.title)}`} className={`collection-card reveal collection-${i}`} key={collection.title}><div className="collection-image"><img src={collection.image} alt={`${collection.title} tile collection`} loading="lazy" /><span className="collection-count">{collection.count}</span></div><div className="collection-meta"><div><h3>{collection.title}</h3><p>{collection.description}</p></div><span className="round-arrow"><ArrowUpRight size={16} /></span></div></Link>)}</div>
       </section>
       <section className="brands-strip section-pad">
-        <div className="brands-intro reveal"><p className="eyebrow">Good company</p><h2 className="display">Brands we<br /><em>admire.</em></h2><p>Explore the showroom’s sample brand directory. Confirm current representation and availability directly with KAILAS CERAMIX.</p><Link to="/brands" className="underlined-link">Meet the brands <ArrowUpRight size={14} /></Link></div>
+        <div className="brands-intro reveal"><p className="eyebrow">Good company</p><h2 className="display">Brands we<br /><em>admire.</em></h2><p>Explore the showroom’s sample brand directory. Confirm current representation and availability directly with Diya Traders.</p><Link to="/brands" className="underlined-link">Meet the brands <ArrowUpRight size={14} /></Link></div>
         <div className="brand-wordmarks reveal">{brands.map((brand, i) => <Link to={`/brands/${encodeURIComponent(brand.name)}`} key={brand.name} className={`brand-logo-cell brand-logo-${i} ${'logoTone' in brand && brand.logoTone === 'light' ? 'brand-logo-light' : ''}`} aria-label={`View ${brand.name} brand details`} title={brand.name}><img src={brand.logo} alt={`${brand.name} logo`} loading="lazy" decoding="async" /><span className="brand-logo-arrow"><ArrowUpRight size={14} /></span></Link>)}</div>
       </section>
       <section className="inspiration-section section-pad">
         <div className="section-heading reveal"><div><p className="eyebrow">The art of everyday</p><h2 className="display">Find inspiration for<br />your next <em>space.</em></h2></div><p className="heading-note">From the first cup of coffee to the last light of day — spaces that feel like somewhere to be.</p></div>
         <div className="inspiration-grid">{gallery.map((item, i) => <Link className={`inspiration-tile inspiration-${i} reveal`} key={item.kind} to="/products"><img src={item.image} alt={item.title} loading="lazy" /><span>{item.kind} <ArrowUpRight size={14} /></span></Link>)}</div>
       </section>
-      <section className="reasons-section section-pad"><div className="reasons-image reveal"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1300&q=85" alt="Warm neutral interior with stone surfaces" loading="lazy" /><span className="image-caption">A softer kind of permanence</span></div><div className="reasons-copy reveal"><p className="eyebrow">The KAILAS feeling</p><h2 className="display">Good things,<br />from the <em>ground up.</em></h2><p>Choosing a surface is personal. We make the process feel simple, unhurried and full of possibility — with thoughtful guidance at every step.</p><div className="reason-list">{['A thoughtfully edited selection', 'Guidance without the guesswork', 'Options for every room and rhythm', 'Quality that feels good for years'].map((reason, i) => <div key={reason}><span>0{i + 1}</span>{reason}<Check size={14} /></div>)}</div></div></section>
+      <section className="reasons-section section-pad"><div className="reasons-image reveal"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1300&q=85" alt="Warm neutral interior with stone surfaces" loading="lazy" /><span className="image-caption">A softer kind of permanence</span></div><div className="reasons-copy reveal"><p className="eyebrow">The Diya feeling</p><h2 className="display">Good things,<br />from the <em>ground up.</em></h2><p>Choosing a surface is personal. We make the process feel simple, unhurried and full of possibility — with thoughtful guidance at every step.</p><div className="reason-list">{['A thoughtfully edited selection', 'Guidance without the guesswork', 'Options for every room and rhythm', 'Quality that feels good for years'].map((reason, i) => <div key={reason}><span>0{i + 1}</span>{reason}<Check size={14} /></div>)}</div></div></section>
       <ShowroomBlock />
       <section className="testimonials-section section-pad"><p className="eyebrow reveal">Kind words</p><h2 className="display reveal">A good feeling,<br /><em>shared.</em></h2><div className="testimonial-grid">{testimonials.map(item => <article className="testimonial reveal" key={item.name}><div className="stars">{[1, 2, 3, 4, 5].map(n => <Star key={n} size={13} fill="currentColor" />)}</div><blockquote>“{item.quote}”</blockquote><div className="testimonial-person"><span>{item.name}</span><span>{item.role}</span></div></article>)}</div><p className="demo-note">Sample testimonials for layout demonstration; replace with verified customer reviews.</p></section>
       <FinalCta />
@@ -198,8 +262,8 @@ function CategoryCollectionPage() {
   const category = categories.find(item => item.slug === categorySlug)
   useEffect(() => {
     if (!category) return
-    document.title = `${category.name} | KAILAS CERAMIX`
-    return () => { document.title = 'KAILAS CERAMIX — Premium Tiles & Sanitarywares' }
+    document.title = `${category.name} | Diya Traders`
+    return () => { document.title = 'Diya Traders — Premium Tiles & Sanitarywares' }
   }, [category])
   if (!category) return <NotFound />
   const categoryProducts = products.filter(product => product.categoryIds.includes(category.slug))
@@ -264,7 +328,7 @@ function ProductBrowser({ categorySlug, initialProducts }: { categorySlug?: stri
   return <section className="catalogue section-pad">
     <div className="catalogue-top"><div><p className="eyebrow">{categoryTitle || collectionTitle || 'The surfaces edit'} <span>({filtered.length})</span></p>{(query || brand || collectionTitle) && <div className="active-search">{query && <>Search: “{query}”</>}{brand && <> · {brand}</>}{collectionTitle && <> · {collectionTitle}</>}</div>}</div><div className="catalogue-controls"><button className="mobile-filter-trigger" onClick={() => setDrawer(true)}><SlidersHorizontal size={15} /> Refine</button><label className="sort-select">Sort <select value={sort} onChange={event => setSort(event.target.value)}><option value="featured">Featured</option><option value="newest">New arrivals</option><option value="popular">Popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><ChevronDown size={14} /></label></div></div>
     <div className="catalogue-layout"><aside className="filter-panel">{filterContent}</aside><div className="catalogue-results">{filtered.length ? <div className="product-grid">{filtered.map((product, index) => <ProductCard key={product.id} product={product} index={index} />)}</div> : <div className="empty-state"><p className="eyebrow">Nothing in this edit just yet</p><h3>Let’s try a different direction.</h3><p>Adjust your search or filters to discover another surface.</p><button className="button button-dark" onClick={clear}>Clear filters <ArrowRight size={14} /></button></div>}</div></div>
-    <p className="demo-note">Product names, prices and specifications shown are illustrative demo data. Contact KAILAS CERAMIX to confirm current products and prices.</p>
+    <p className="demo-note">Product names, prices and specifications shown are illustrative demo data. Contact Diya Traders to confirm current products and prices.</p>
     <AnimatePresence>{drawer && <><motion.button className="drawer-scrim" onClick={() => setDrawer(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-label="Close filters" /><motion.aside className="mobile-filter-drawer" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}><button className="drawer-close" onClick={() => setDrawer(false)} aria-label="Close filters"><X size={18} /></button>{filterContent}<button className="button button-dark drawer-done" onClick={() => setDrawer(false)}>Show {filtered.length} surfaces <ArrowRight size={15} /></button></motion.aside></>}</AnimatePresence>
   </section>
 }
@@ -286,7 +350,7 @@ function ProductDetails() {
 }
 
 function BrandsPage() {
-  return <><PageHero eyebrow="A thoughtful directory" title={<>Good company,<br /><em>good materials.</em></>} description="Explore the tile brands listed in our sample directory. Contact KAILAS CERAMIX to confirm current representation and availability." image="photo-1600566753086-00f18fb6b3ea" /><section className="brand-directory section-pad"><div className="directory-intro"><p className="eyebrow">The directory <span>— {brands.length} names</span></p><p className="directory-disclaimer">Sample brand listings; confirm current representation and availability with the showroom.</p></div><div className="brand-list">{brands.map((brand, i) => <Link className="brand-row reveal" key={brand.name} to={`/brands/${encodeURIComponent(brand.name)}`}><span className="brand-row-index">{String(i + 1).padStart(2, '0')}</span><span className="brand-row-name">{brand.name}</span><span className="brand-row-description">{brand.description}</span><span className="brand-row-count">{products.filter(product => product.brand === brand.name).length} sample designs</span><ArrowUpRight size={18} /></Link>)}</div></section><FinalCta /></>
+  return <><PageHero eyebrow="A thoughtful directory" title={<>Good company,<br /><em>good materials.</em></>} description="Explore the tile brands listed in our sample directory. Contact Diya Traders to confirm current representation and availability." image="photo-1600566753086-00f18fb6b3ea" /><section className="brand-directory section-pad"><div className="directory-intro"><p className="eyebrow">The directory <span>— {brands.length} names</span></p><p className="directory-disclaimer">Sample brand listings; confirm current representation and availability with the showroom.</p></div><div className="brand-list">{brands.map((brand, i) => <Link className="brand-row reveal" key={brand.name} to={`/brands/${encodeURIComponent(brand.name)}`}><span className="brand-row-index">{String(i + 1).padStart(2, '0')}</span><span className="brand-row-name">{brand.name}</span><span className="brand-row-description">{brand.description}</span><span className="brand-row-count">{products.filter(product => product.brand === brand.name).length} sample designs</span><ArrowUpRight size={18} /></Link>)}</div></section><FinalCta /></>
 }
 
 function BrandDetails() {
@@ -298,7 +362,7 @@ function BrandDetails() {
 }
 
 function AboutPage() {
-  return <><PageHero eyebrow="A little about us" title={<>Home starts<br />with how it <em>feels.</em></>} description="We believe thoughtful materials can make ordinary moments feel quietly extraordinary." image="photo-1600607687939-ce8a6c25118c" /><section className="about-story section-pad"><div className="about-story-aside"><p className="eyebrow">Our story</p><span>01 — The beginning</span></div><div><h2 className="display">A space to find<br />your kind of <em>beautiful.</em></h2><p>KAILAS CERAMIX is imagined as a place where premium tiles, sanitaryware and everyday design come together. Explore a considered collection of surfaces and find helpful guidance for homes, bathrooms and commercial spaces.</p></div></section><section className="about-image-band"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2000&q=85" alt="An inviting neutral interior" loading="lazy" /><span>Thoughtful surfaces. Spaces to call your own.</span></section><section className="values-section section-pad"><p className="eyebrow">What matters to us</p><div className="values-grid">{[['01', 'A considered edit', 'Less noise, more of what feels right. We bring together materials with a point of view.'], ['02', 'Good guidance', 'Choosing a surface is a big little decision. Our job is to make it feel clear.'], ['03', 'Made for living', 'Beautiful should work hard, too. We look for quality, versatility and lasting character.']].map(([num, title, copy]) => <article className="value-card reveal" key={num}><span>{num}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section><section className="about-range section-pad"><div><p className="eyebrow">The range</p><h2 className="display">Something for<br />every <em>room.</em></h2></div><p>Explore a sample selection across floor and wall tiles, stone and marble looks, ceramic, wood-inspired surfaces and sanitaryware. Our collection, brands and pricing are demo content until confirmed by the showroom.</p><Link to="/products" className="button button-dark">Explore surfaces <ArrowRight size={14} /></Link></section><ShowroomBlock /><FinalCta /></>
+  return <><PageHero eyebrow="A little about us" title={<>Home starts<br />with how it <em>feels.</em></>} description="We believe thoughtful materials can make ordinary moments feel quietly extraordinary." image="photo-1600607687939-ce8a6c25118c" /><section className="about-story section-pad"><div className="about-story-aside"><p className="eyebrow">Our story</p><span>01 — The beginning</span></div><div><h2 className="display">A space to find<br />your kind of <em>beautiful.</em></h2><p>Diya Traders is imagined as a place where premium tiles, sanitaryware and everyday design come together. Explore a considered collection of surfaces and find helpful guidance for homes, bathrooms and commercial spaces.</p></div></section><section className="about-image-band"><img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2000&q=85" alt="An inviting neutral interior" loading="lazy" /><span>Thoughtful surfaces. Spaces to call your own.</span></section><section className="values-section section-pad"><p className="eyebrow">What matters to us</p><div className="values-grid">{[['01', 'A considered edit', 'Less noise, more of what feels right. We bring together materials with a point of view.'], ['02', 'Good guidance', 'Choosing a surface is a big little decision. Our job is to make it feel clear.'], ['03', 'Made for living', 'Beautiful should work hard, too. We look for quality, versatility and lasting character.']].map(([num, title, copy]) => <article className="value-card reveal" key={num}><span>{num}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section><section className="about-range section-pad"><div><p className="eyebrow">The range</p><h2 className="display">Something for<br />every <em>room.</em></h2></div><p>Explore a sample selection across floor and wall tiles, stone and marble looks, ceramic, wood-inspired surfaces and sanitaryware. Our collection, brands and pricing are demo content until confirmed by the showroom.</p><Link to="/products" className="button button-dark">Explore surfaces <ArrowRight size={14} /></Link></section><ShowroomBlock /><FinalCta /></>
 }
 
 function ContactPage() {
@@ -307,17 +371,17 @@ function ContactPage() {
   const [sent, setSent] = useState(false)
   const [name, setName] = useState('')
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setSent(true) }
-  return <><PageHero eyebrow="We’d love to hear from you" title={<>Let’s talk<br /><em>materials.</em></>} description="Tell us what you’re dreaming up. We’ll help you find a starting point." image="photo-1600566753190-17f0baa2a6c3" /><section className="contact-section section-pad"><div className="contact-details"><p className="eyebrow">Come say hello</p><h2 className="display">A good place<br />to <em>begin.</em></h2><p>Visit KAILAS CERAMIX for premium tiles and sanitaryware in Arapakkam.</p><div className="contact-item"><span>Visit</span><p>{showroom.address}</p></div><div className="contact-item"><span>Call</span><a href="tel:+919876543210">{showroom.phone}</a></div><div className="contact-item"><span>Email</span><a href={`mailto:${showroom.email}`}>{showroom.email}</a></div><div className="contact-item"><span>Hours</span><p>{showroom.hours}</p></div><a className="underlined-link" href={`https://wa.me/${showroom.whatsapp}`} target="_blank" rel="noreferrer">Or have a WhatsApp chat <ArrowUpRight size={14} /></a></div><form className="contact-form" onSubmit={handleSubmit}><p className="eyebrow">A note to our team</p>{sent ? <div className="form-success"><span><Check size={18} /></span><h3>Thanks, {name || 'there'}.</h3><p>This demo form has not sent your details. Connect a form service to receive enquiries.</p><button type="button" className="underlined-link" onClick={() => setSent(false)}>Write another note <ArrowRight size={14} /></button></div> : <><div className="form-row"><label>Your name<input value={name} onChange={e => setName(e.target.value)} required placeholder="How should we address you?" /></label><label>Phone number<input required type="tel" pattern="[0-9+() -]{8,18}" placeholder="+91 98765 43210" /></label></div><div className="form-row"><label>Email address<input required type="email" placeholder="you@example.com" /></label><label>Interested in<select defaultValue=""><option value="" disabled>Choose a category</option>{categories.map(c => <option key={c.name}>{c.name}</option>)}</select></label></div><label>Product, if known<input defaultValue={selectedProduct} placeholder="A surface you have in mind" /></label>{selectedProduct && <label>Required quantity (sq. ft.)<input type="number" min="1" step="1" placeholder="e.g. 450" /></label>}<label>Your message<textarea required rows={4} placeholder="Tell us a little about your project..." /></label><button type="submit" className="button button-dark">Prepare enquiry <ArrowUpRight size={15} /></button><small>Demo form only — your details are not transmitted or stored.</small></>}</form></section><section className="map-section"><iframe title="Map showing the KAILAS CERAMIX showroom location" src={showroom.mapUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><div className="map-overlay"><p className="eyebrow">Find your way</p><h3>KAILAS<br /><em>CERAMIX</em></h3><span>{showroom.address}</span></div></section></>
+  return <><PageHero eyebrow="We’d love to hear from you" title={<>Let’s talk<br /><em>materials.</em></>} description="Tell us what you’re dreaming up. We’ll help you find a starting point." image="photo-1600566753190-17f0baa2a6c3" /><section className="contact-section section-pad"><div className="contact-details"><p className="eyebrow">Come say hello</p><h2 className="display">A good place<br />to <em>begin.</em></h2><p>Visit Diya Traders for premium tiles and sanitaryware in Melvisharam.</p><div className="contact-item"><span>Visit</span><p>{showroom.address}</p></div><div className="contact-item"><span>Call</span><a href="tel:+919876543210">{showroom.phone}</a></div><div className="contact-item"><span>Email</span><a href={`mailto:${showroom.email}`}>{showroom.email}</a></div><div className="contact-item"><span>Hours</span><p>{showroom.hours}</p></div><a className="underlined-link" href={`https://wa.me/${showroom.whatsapp}`} target="_blank" rel="noreferrer">Or have a WhatsApp chat <ArrowUpRight size={14} /></a></div><form className="contact-form" onSubmit={handleSubmit}><p className="eyebrow">A note to our team</p>{sent ? <div className="form-success"><span><Check size={18} /></span><h3>Thanks, {name || 'there'}.</h3><p>This demo form has not sent your details. Connect a form service to receive enquiries.</p><button type="button" className="underlined-link" onClick={() => setSent(false)}>Write another note <ArrowRight size={14} /></button></div> : <><div className="form-row"><label>Your name<input value={name} onChange={e => setName(e.target.value)} required placeholder="How should we address you?" /></label><label>Phone number<input required type="tel" pattern="[0-9+() -]{8,18}" placeholder="+91 98765 43210" /></label></div><div className="form-row"><label>Email address<input required type="email" placeholder="you@example.com" /></label><label>Interested in<select defaultValue=""><option value="" disabled>Choose a category</option>{categories.map(c => <option key={c.name}>{c.name}</option>)}</select></label></div><label>Product, if known<input defaultValue={selectedProduct} placeholder="A surface you have in mind" /></label>{selectedProduct && <label>Required quantity (sq. ft.)<input type="number" min="1" step="1" placeholder="e.g. 450" /></label>}<label>Your message<textarea required rows={4} placeholder="Tell us a little about your project..." /></label><button type="submit" className="button button-dark">Prepare enquiry <ArrowUpRight size={15} /></button><small>Demo form only — your details are not transmitted or stored.</small></>}</form></section>  <section className="map-section"><iframe title="Map showing the Diya Traders showroom location" src={showroom.mapUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><div className="map-overlay"><p className="eyebrow">Find your way</p>  <h3>DIYA<br /><em>TRADERS</em></h3><span>{showroom.address}</span></div></section></>
 }
 
 function PageHero({ eyebrow, title, description, image, imageAlt }: { eyebrow: string; title: ReactNode; description: string; image: string; imageAlt?: string }) {
   const imageSrc = image.startsWith('http') ? image : `https://images.unsplash.com/${image}?auto=format&fit=crop&w=2200&q=85`
   const mobileImageSrc = imageSrc.replace('w=2200', 'w=1000').replace('w=1100', 'w=900')
-  return <section className="page-hero"><picture><source media="(max-width: 760px)" srcSet={mobileImageSrc} /><img src={imageSrc} alt={imageAlt || 'Textural architectural interior'} fetchPriority="high" /></picture><div className="page-hero-overlay" /><div className="page-hero-copy"><p className="eyebrow">{eyebrow}</p><h1 className="display">{title}</h1><p>{description}</p></div><span className="page-hero-index">KAILAS / SURFACES / 2026</span></section>
+  return <section className="page-hero"><picture><source media="(max-width: 760px)" srcSet={mobileImageSrc} /><img src={imageSrc} alt={imageAlt || 'Textural architectural interior'} fetchPriority="high" /></picture><div className="page-hero-overlay" /><div className="page-hero-copy"><p className="eyebrow">{eyebrow}</p><h1 className="display">{title}</h1><p>{description}</p></div><span className="page-hero-index">DIYA / SURFACES / 2026</span></section>
 }
 
 function ShowroomBlock() {
-  return <section className="showroom-section section-pad"><div className="showroom-image reveal"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1600&q=85" alt="An elegant modern bathroom with refined stone finishes" loading="lazy" /><span className="showroom-stamp">KAILAS<br />— CERAMIX</span></div><div className="showroom-copy reveal"><p className="eyebrow">A little more tangible</p><h2 className="display">Come see<br />how it <em>feels.</em></h2><p>Some things are best experienced in person. Touch the texture, see how the light moves, and take your time finding a surface that feels like yours.</p><div className="showroom-facts"><div><span>Find us</span><p>{showroom.address}</p></div><div><span>When we’re here</span><p>{showroom.hours}</p></div><div><span>Call us</span><p>{showroom.phone}</p></div></div><Link to="/contact" className="button button-dark">Plan a visit <ArrowUpRight size={15} /></Link><small>Working hours and contact details are demo placeholders.</small></div></section>
+  return <section className="showroom-section section-pad"><div className="showroom-image reveal"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1600&q=85" alt="An elegant modern bathroom with refined stone finishes" loading="lazy" /><span className="showroom-stamp">DIYA<br />— TRADERS</span></div><div className="showroom-copy reveal"><p className="eyebrow">A little more tangible</p><h2 className="display">Come see<br />how it <em>feels.</em></h2><p>Some things are best experienced in person. Touch the texture, see how the light moves, and take your time finding a surface that feels like yours.</p><div className="showroom-facts"><div><span>Find us</span><p>{showroom.address}</p></div><div><span>When we’re here</span><p>{showroom.hours}</p></div><div><span>Call us</span><p>{showroom.phone}</p></div></div><Link to="/contact" className="button button-dark">Plan a visit <ArrowUpRight size={15} /></Link><small>Working hours and contact details are demo placeholders.</small></div></section>
 }
 
 function FinalCta() {
@@ -325,7 +389,7 @@ function FinalCta() {
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link to="/" className="brand-lockup"><span className="brand-mark">K</span><span>KAILAS<span className="brand-period"> CERAMIX</span></span></Link><p>Premium tiles and sanitaryware for the spaces you call home.</p><a className="footer-social" href="https://instagram.com" target="_blank" rel="noreferrer"><Camera size={16} /> Follow along</a></div><div className="footer-links"><div><p className="eyebrow">Explore</p><Link to="/#categories">Categories</Link><Link to="/#collections">Collections</Link><Link to="/brands">Brands</Link><Link to="/about">Our story</Link><Link to="/contact">Get in touch</Link></div><div><p className="eyebrow">Categories</p>{categories.slice(0, 5).map(category => <Link key={category.slug} to={`/collections/${category.slug}`}>{category.name}</Link>)}</div><div><p className="eyebrow">Brands</p>{brands.slice(0, 5).map(brand => <Link key={brand.name} to={`/brands/${encodeURIComponent(brand.name)}`}>{brand.name}</Link>)}</div><div><p className="eyebrow">Visit us</p><span>{showroom.address}</span><a href="tel:+919876543210">{showroom.phone}</a><a href={`mailto:${showroom.email}`}>{showroom.email}</a><span>{showroom.hours}</span><a href={`https://wa.me/${showroom.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp us</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} KAILAS CERAMIX. Premium Tiles &amp; Sanitarywares.</span><span>Demo content throughout · <Link to="/contact">Say hello <ArrowUpRight size={11} /></Link></span></div></footer>
+  return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link to="/" className="brand-lockup"><span className="brand-mark">D</span><span>DIYA<span className="brand-period"> TRADERS</span></span></Link><p>Premium tiles and sanitaryware for the spaces you call home.</p><a className="footer-social" href="https://instagram.com" target="_blank" rel="noreferrer"><Camera size={16} /> Follow along</a></div><div className="footer-links"><div><p className="eyebrow">Explore</p><Link to="/#categories">Categories</Link><Link to="/#collections">Collections</Link><Link to="/brands">Brands</Link><Link to="/about">Our story</Link><Link to="/contact">Get in touch</Link></div><div><p className="eyebrow">Categories</p>{categories.slice(0, 5).map(category => <Link key={category.slug} to={`/collections/${category.slug}`}>{category.name}</Link>)}</div><div><p className="eyebrow">Brands</p>{brands.slice(0, 5).map(brand => <Link key={brand.name} to={`/brands/${encodeURIComponent(brand.name)}`}>{brand.name}</Link>)}</div><div><p className="eyebrow">Visit us</p><span>{showroom.address}</span><a href="tel:+919876543210">{showroom.phone}</a><a href={`mailto:${showroom.email}`}>{showroom.email}</a><span>{showroom.hours}</span><a href={`https://wa.me/${showroom.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp us</a></div></div></div>  <div className="footer-bottom"><span>© {new Date().getFullYear()} Diya Traders. Premium Tiles &amp; Sanitarywares.</span><span>Demo content throughout · <Link to="/contact">Say hello <ArrowUpRight size={11} /></Link></span></div></footer>
 }
 
 function NotFound() {
